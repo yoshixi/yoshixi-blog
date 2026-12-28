@@ -83,23 +83,4 @@ Successful ones design for it.
 In other words, the core of platform strategy is not just "building a place."  
 It is **designing a structure where value and profit compound together**.
 
-```text
-User value ↑  <──────────────>  Operator profit ↑
-     │                                 │
-     ▼                                 ▼
-Usage frequency ↑            Reinvestment capacity ↑
-     │                                 │
-     ▼                                 │
-Transactions ↑                         │
-     │                                 │
-     ▼                                 │
-Accumulated data and know-how ↑ <──────┘
-     │
-     ▼
-Linkage strengthens over time
-     │
-     ▼
-Compounding structure established
-
-(Accumulated data and know-how ↑ also feeds back into User value ↑)
-```
+![Value and profit compound together](/assets/images/contents/20260921-platform-compounding-en.png)
