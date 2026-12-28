@@ -10,6 +10,8 @@ tags:
 description: ""
 ---
 
+[Japanese version is here](/posts/ja-product-taste/)
+
 Everyone is excited about how fast AI agents are growing. They can answer almost any question and act like a human. They are changing how we build software, and they are changing the job market too. Some people say they are taking our jobs.
 
 On my social media timeline, developers share how many PRs they merged. Some people keep sharing surprising ideas to work more efficiently. (In Japan, we call them 驚き屋, "people who act surprised".)

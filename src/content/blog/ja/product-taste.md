@@ -8,7 +8,10 @@ draft: true
 tags:
   - product
 description: ""
+hideFromTimeline: true
 ---
+
+[English version is here](/posts/product-taste/)
 
 AI エージェントの進化の速さに、みんな興奮している。ほとんどの質問に答えられるし、人間のように振る舞える。ソフトウェアの作り方も、雇用市場も変えつつある。仕事が奪われると言う人もいる。
 
