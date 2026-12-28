@@ -83,18 +83,23 @@ Successful ones design for it.
 In other words, the core of platform strategy is not just "building a place."  
 It is **designing a structure where value and profit compound together**.
 
-```mermaid
-flowchart LR
-    A[User value↑] <--> B[Operator profit↑]
+```text
+User value ↑  <──────────────>  Operator profit ↑
+     │                                 │
+     ▼  │                              ▼
+Usage frequency ↑            Reinvestment capacity ↑
+     │                                 │
+     ▼  │                              │
+Transactions ↑                         │
+     │                                 │
+     ▼  │                              │
+Accumulated data and know-how ↑ <──────┘
+     │
+     ▼
+Linkage strengthens over time
+     │
+     ▼
+Compounding structure established
 
-    A --> C[Usage frequency↑]
-    C --> D[Transactions↑]
-    D --> E[Accumulated data and know-how↑]
-    E --> A
-
-    B --> F[Reinvestment capacity↑]
-    F --> E
-
-    E --> G[Linkage strengthens over time]
-    G --> H[Compounding structure established]
+(Accumulated data and know-how ↑ also feeds back into User value ↑)
 ```
