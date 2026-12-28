@@ -86,13 +86,13 @@ It is **designing a structure where value and profit compound together**.
 ```text
 User value ↑  <──────────────>  Operator profit ↑
      │                                 │
-     ▼  │                              ▼
+     ▼                                 ▼
 Usage frequency ↑            Reinvestment capacity ↑
      │                                 │
-     ▼  │                              │
+     ▼                                 │
 Transactions ↑                         │
      │                                 │
-     ▼  │                              │
+     ▼                                 │
 Accumulated data and know-how ↑ <──────┘
      │
      ▼
