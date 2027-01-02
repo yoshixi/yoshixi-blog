@@ -62,6 +62,7 @@ const htmlLanguage = pageLanguage ?? defaultSiteLanguage;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
@@ -192,7 +193,7 @@ const htmlLanguage = pageLanguage ?? defaultSiteLanguage;
           SUPPORTED_LANGUAGES.has(language) ? language : null;
 
         const getLanguageFromPostPath = () => {
-          const match = window.location.pathname.match(/^\/posts\/(ja|en)-/);
+          const match = window.location.pathname.match(/^\/(ja|en)\//);
           return normalizeLanguage(match?.[1]);
         };
 
@@ -256,8 +257,8 @@ const htmlLanguage = pageLanguage ?? defaultSiteLanguage;
           if (!pathLanguage || pathLanguage === language) return false;
 
           const nextPath = window.location.pathname.replace(
-            /^\/posts\/(ja|en)-/,
-            `/posts/${language}-`
+            /^\/(ja|en)\//,
+            `/${language}/`
           );
           window.location.assign(nextPath);
           return true;

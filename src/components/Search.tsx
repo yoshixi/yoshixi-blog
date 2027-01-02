@@ -130,7 +130,7 @@ export default function SearchBar({ searchList }: Props) {
         {searchResults &&
           searchResults.map(({ item, refIndex }) => (
             <Card
-              href={`/posts/${item.slug}/`}
+              href={`/${item.slug}/`}
               frontmatter={item.data}
               language={item.language}
               key={`${refIndex}-${item.slug}`}

@@ -12,10 +12,13 @@ export interface Props {
 export async function getStaticPaths() {
   const posts = await getPublishedBlogPosts();
 
-  return posts.map(post => ({
-    params: { slug: getPublicPostSlug(post) },
-    props: { post },
-  }));
+  return posts.map(post => {
+    const [lang, slug] = getPublicPostSlug(post).split("/");
+    return {
+      params: { lang, slug },
+      props: { post },
+    };
+  });
 }
 
 const { post } = Astro.props;

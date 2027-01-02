@@ -20,8 +20,7 @@ const { post, posts } = Astro.props;
 const { title, description, pubDatetime, tags } = post.data;
 const { Content } = await render(post);
 
-const ogUrl = new URL(`/posts/${getPublicPostSlug(post)}.png`, Astro.url.origin)
-  .href;
+const ogUrl = new URL(`/${getPublicPostSlug(post)}.png`, Astro.url.origin).href;
 const postLanguage = getPostLanguage(post);
 
 const layoutProps = {
@@ -48,7 +47,7 @@ const nextPost =
 
 const translatedPost = findTranslatedPost(posts, post);
 const translatedPostHref = translatedPost
-  ? `/posts/${getPublicPostSlug(translatedPost)}/`
+  ? `/${getPublicPostSlug(translatedPost)}/`
   : null;
 const translationLinkLabel =
   postLanguage === "ja"
@@ -125,7 +124,7 @@ const translationLinkLabel =
       {
         prevPost && (
           <a
-            href={`/posts/${prevPost.slug}/`}
+            href={`/${prevPost.slug}/`}
             class="flex w-full gap-1 hover:opacity-75"
           >
             <svg
@@ -157,7 +156,7 @@ const translationLinkLabel =
       {
         nextPost && (
           <a
-            href={`/posts/${nextPost.slug}/`}
+            href={`/${nextPost.slug}/`}
             class="flex w-full justify-end gap-1 text-right hover:opacity-75 sm:col-start-2"
           >
             <div>

@@ -25,11 +25,18 @@ export const EXISTING_POST_SLUG_MAP: Record<string, string> = {
 
 export const POST_REDIRECTS = Object.fromEntries(
   Object.entries(EXISTING_POST_SLUG_MAP).flatMap(([oldSlug, newSlug]) => {
-    if (oldSlug === newSlug) return [];
-
-    return [
-      [`/posts/ja-${oldSlug}`, `/posts/ja-${newSlug}/`],
-      [`/posts/en-${oldSlug}`, `/posts/en-${newSlug}/`],
+    const redirects: [string, string][] = [
+      [`/posts/ja-${oldSlug}`, `/ja/${newSlug}/`],
+      [`/posts/en-${oldSlug}`, `/en/${newSlug}/`],
     ];
+
+    if (oldSlug !== newSlug) {
+      redirects.push(
+        [`/posts/ja-${newSlug}`, `/ja/${newSlug}/`],
+        [`/posts/en-${newSlug}`, `/en/${newSlug}/`]
+      );
+    }
+
+    return redirects;
   })
 );

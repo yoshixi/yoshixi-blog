@@ -73,7 +73,7 @@ const MonthMap: Record<string, string> = {
                       )
                       .map(({ data, slug, language }) => (
                         <Card
-                          href={`/posts/${slug}/`}
+                          href={`/${slug}/`}
                           frontmatter={data}
                           language={language}
                         />

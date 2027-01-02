@@ -30,7 +30,7 @@ const { page, tag, tagName } = Astro.props;
       {
         page.data.map(({ data, slug, language }) => (
           <Card
-            href={`/posts/${slug}/`}
+            href={`/${slug}/`}
             frontmatter={data}
             language={language}
           />

@@ -2,13 +2,13 @@ import type { APIRoute } from "astro";
 import type { CollectionEntry } from "astro:content";
 import { getPublishedBlogPosts } from "@utils/getBlogPosts";
 import { generateOgImageForPost } from "@utils/generateOgImages";
-import { getPublicPostSlug } from "@utils/slugify";
+import { getLegacyPublicPostSlug } from "@utils/slugify";
 
 export async function getStaticPaths() {
   const posts = await getPublishedBlogPosts();
 
   return posts.map(post => ({
-    params: { slug: getPublicPostSlug(post) },
+    params: { slug: getLegacyPublicPostSlug(post) },
     props: post,
   }));
 }
