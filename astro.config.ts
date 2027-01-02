@@ -5,15 +5,25 @@ import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
 import sitemap from "@astrojs/sitemap";
 import { SITE } from "./src/config";
+import { POST_REDIRECTS } from "./src/utils/postSlugMap";
 import partytown from "@astrojs/partytown";
 import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
+  redirects: POST_REDIRECTS,
   integrations: [
     react(),
-    sitemap(),
+    sitemap({
+      filter: page => {
+        const pathname = decodeURIComponent(new URL(page).pathname).replace(
+          /\/$/,
+          ""
+        );
+        return !(pathname in POST_REDIRECTS);
+      },
+    }),
     partytown({
       config: {
         forward: ["dataLayer.push"],

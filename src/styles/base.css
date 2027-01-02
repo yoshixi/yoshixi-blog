@@ -212,6 +212,12 @@
     font-weight: var(--shiki-dark-font-weight) !important;
     text-decoration: var(--shiki-dark-text-decoration) !important;
   }
+
+  html:not([data-site-language]) [data-post-language="ja"],
+  html[data-site-language="en"] [data-post-language="ja"],
+  html[data-site-language="ja"] [data-post-language="en"] {
+    display: none;
+  }
 }
 
 @layer components {

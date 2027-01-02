@@ -5,9 +5,10 @@ import type { CollectionEntry } from "astro:content";
 
 export type SearchItem = {
   title: string;
-  description: string;
+  description?: string;
   data: CollectionEntry<"blog">["data"];
   slug: string;
+  language?: "ja" | "en" | null;
 };
 
 interface Props {
@@ -69,7 +70,16 @@ export default function SearchBar({ searchList }: Props) {
         window.location.pathname + "?" + searchParams.toString();
       history.replaceState(history.state, "", newRelativePathQuery);
     } else {
-      history.replaceState(history.state, "", window.location.pathname);
+      const searchParams = new URLSearchParams(window.location.search);
+      searchParams.delete("q");
+      const query = searchParams.toString();
+      history.replaceState(
+        history.state,
+        "",
+        query
+          ? `${window.location.pathname}?${query}`
+          : window.location.pathname
+      );
     }
   }, [inputVal]);
 
@@ -122,6 +132,7 @@ export default function SearchBar({ searchList }: Props) {
             <Card
               href={`/posts/${item.slug}/`}
               frontmatter={item.data}
+              language={item.language}
               key={`${refIndex}-${item.slug}`}
             />
           ))}

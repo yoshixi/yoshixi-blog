@@ -1,9 +1,6 @@
 ---
-language: en
 title: How to SSH into Mac from iPhone using Tailscale
-author: "Yoshiki"
 pubDatetime: 2025-06-28T15:00:00.000Z
-featured: false
 draft: false
 tags:
   - tech

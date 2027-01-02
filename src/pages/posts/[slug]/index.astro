@@ -3,7 +3,7 @@ import { type CollectionEntry } from "astro:content";
 import PostDetails from "@layouts/PostDetails.astro";
 import getSortedPosts from "@utils/getSortedPosts";
 import { getAllBlogPosts, getPublishedBlogPosts } from "@utils/getBlogPosts";
-import { resolvedSlugPath } from "@utils/slugify";
+import { getPublicPostSlug } from "@utils/slugify";
 
 export interface Props {
   post: CollectionEntry<"blog">;
@@ -12,18 +12,14 @@ export interface Props {
 export async function getStaticPaths() {
   const posts = await getPublishedBlogPosts();
 
-  const postResult = posts.map(post => ({
-    params: { slug: resolvedSlugPath(post.id) },
+  return posts.map(post => ({
+    params: { slug: getPublicPostSlug(post) },
     props: { post },
   }));
-
-  return postResult;
 }
 
 const { post } = Astro.props;
-
-const posts = await getAllBlogPosts();
-const sortedPosts = getSortedPosts(posts);
+const sortedPosts = getSortedPosts(await getAllBlogPosts());
 ---
 
 <PostDetails post={post} posts={sortedPosts} />

@@ -1,9 +1,6 @@
 ---
-language: en
 title: How to Install Ubuntu on GMKTech Mini PC
-author: "Yoshiki"
 pubDatetime: 2025-06-29T10:00:00.000Z
-featured: false
 draft: false
 tags:
   - tech

@@ -71,8 +71,12 @@ const MonthMap: Record<string, string> = {
                             new Date(a.data.pubDatetime).getTime() / 1000
                           )
                       )
-                      .map(({ data, slug }) => (
-                        <Card href={`/posts/${slug}`} frontmatter={data} />
+                      .map(({ data, slug, language }) => (
+                        <Card
+                          href={`/posts/${slug}/`}
+                          frontmatter={data}
+                          language={language}
+                        />
                       ))}
                   </ul>
                 </div>

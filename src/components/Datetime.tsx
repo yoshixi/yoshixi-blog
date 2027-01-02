@@ -1,27 +1,17 @@
 import { LOCALE, SITE } from "@config";
 import type { CollectionEntry } from "astro:content";
 
-interface DatetimesProps {
+interface Props {
   pubDatetime: string | Date;
-  modDatetime: string | Date | undefined | null;
-}
-
-interface EditPostProps {
-  editPost?: CollectionEntry<"blog">["data"]["editPost"];
-  postId?: CollectionEntry<"blog">["id"];
-}
-
-interface Props extends DatetimesProps, EditPostProps {
   size?: "sm" | "lg";
   className?: string;
+  postId?: CollectionEntry<"blog">["id"];
 }
 
 export default function Datetime({
   pubDatetime,
-  modDatetime,
   size = "sm",
   className = "",
-  editPost,
   postId,
 }: Props) {
   return (
@@ -38,28 +28,17 @@ export default function Datetime({
         <path d="M7 11h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"></path>
         <path d="M5 22h14c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2h-2V2h-2v2H9V2H7v2H5c-1.103 0-2 .897-2 2v14c0 1.103.897 2 2 2zM19 8l.001 12H5V8h14z"></path>
       </svg>
-      {modDatetime && modDatetime > pubDatetime ? (
-        <span className={`italic ${size === "sm" ? "text-sm" : "text-base"}`}>
-          Updated:
-        </span>
-      ) : (
-        <span className="sr-only">Published:</span>
-      )}
+      <span className="sr-only">Published:</span>
       <span className={`italic ${size === "sm" ? "text-sm" : "text-base"}`}>
-        <FormattedDatetime
-          pubDatetime={pubDatetime}
-          modDatetime={modDatetime}
-        />
-        {size === "lg" && <EditPost editPost={editPost} postId={postId} />}
+        <FormattedDatetime pubDatetime={pubDatetime} />
+        {size === "lg" && <EditPost postId={postId} />}
       </span>
     </div>
   );
 }
 
-const FormattedDatetime = ({ pubDatetime, modDatetime }: DatetimesProps) => {
-  const myDatetime = new Date(
-    modDatetime && modDatetime > pubDatetime ? modDatetime : pubDatetime
-  );
+const FormattedDatetime = ({ pubDatetime }: { pubDatetime: string | Date }) => {
+  const myDatetime = new Date(pubDatetime);
 
   const date = myDatetime.toLocaleDateString(LOCALE.langTag, {
     year: "numeric",
@@ -82,15 +61,13 @@ const FormattedDatetime = ({ pubDatetime, modDatetime }: DatetimesProps) => {
   );
 };
 
-const EditPost = ({ editPost, postId }: EditPostProps) => {
-  let editPostUrl = editPost?.url ?? SITE?.editPost?.url ?? "";
-  const showEditPost = !editPost?.disabled && editPostUrl.length > 0;
-  const appendFilePath =
-    editPost?.appendFilePath ?? SITE?.editPost?.appendFilePath ?? false;
-  if (appendFilePath && postId) {
+const EditPost = ({ postId }: { postId?: CollectionEntry<"blog">["id"] }) => {
+  let editPostUrl = SITE.editPost?.url ?? "";
+  const showEditPost = editPostUrl.length > 0;
+  if (SITE.editPost?.appendFilePath && postId) {
     editPostUrl += `/${postId}`;
   }
-  const editPostText = editPost?.text ?? SITE?.editPost?.text ?? "Edit";
+  const editPostText = SITE.editPost?.text ?? "Edit";
 
   return (
     showEditPost && (

@@ -13,8 +13,8 @@ export interface Props {
   ogImage?: string;
   canonicalURL?: string;
   pubDatetime?: Date;
-  modDatetime?: Date | null;
   scrollSmooth?: boolean;
+  pageLanguage?: "ja" | "en";
 }
 
 const {
@@ -25,8 +25,8 @@ const {
   ogImage = SITE.ogImage,
   canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
   pubDatetime,
-  modDatetime,
   scrollSmooth = false,
+  pageLanguage,
 } = Astro.props;
 
 const socialImageURL = new URL(
@@ -40,7 +40,6 @@ const structuredData = {
   headline: `${title}`,
   image: `${socialImageURL}`,
   datePublished: `${pubDatetime?.toISOString()}`,
-  ...(modDatetime && { dateModified: modDatetime.toISOString() }),
   author: [
     {
       "@type": "Person",
@@ -50,12 +49,14 @@ const structuredData = {
   ],
 };
 const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
+const htmlLanguage = pageLanguage ?? defaultSiteLanguage;
 ---
 
 <!doctype html>
 <html
-  lang=`${LOCALE.lang ?? "en"}`
+  lang={htmlLanguage}
   class={`${scrollSmooth && "scroll-smooth"}`}
+  data-site-language={pageLanguage}
 >
   <head>
     <meta charset="UTF-8" />
@@ -83,14 +84,6 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
         <meta
           property="article:published_time"
           content={pubDatetime.toISOString()}
-        />
-      )
-    }
-    {
-      modDatetime && (
-        <meta
-          property="article:modified_time"
-          content={modDatetime.toISOString()}
         />
       )
     }
@@ -146,6 +139,24 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
       )
     }
 
+    <script is:inline>
+      (() => {
+        const pathLanguage =
+          window.location.pathname.match(/^\/posts\/(ja|en)-/)?.[1];
+        const storedLanguage = localStorage.getItem("site-language");
+        const language =
+          pathLanguage === "ja" || pathLanguage === "en"
+            ? pathLanguage
+            : storedLanguage === "ja" || storedLanguage === "en"
+              ? storedLanguage
+              : null;
+        if (!language) return;
+
+        document.documentElement.dataset.siteLanguage = language;
+        document.documentElement.setAttribute("lang", language);
+      })();
+    </script>
+
     <ClientRouter />
 
     <script is:inline src="/toggle-theme.js" async></script>
@@ -173,7 +184,6 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
         window.__siteLanguageInitialized = true;
 
         const STORAGE_KEY = "site-language";
-        const QUERY_KEY = "lang";
         const DEFAULT_LANGUAGE =
           document.body.dataset.defaultSiteLanguage === "ja" ? "ja" : "en";
         const SUPPORTED_LANGUAGES = new Set(["ja", "en"]);
@@ -181,50 +191,9 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
         const normalizeLanguage = language =>
           SUPPORTED_LANGUAGES.has(language) ? language : null;
 
-        const ensureLanguageInUrl = (rawUrl, language) => {
-          const url = new URL(rawUrl, window.location.origin);
-          url.searchParams.set(QUERY_KEY, language);
-          return url.toString();
-        };
-
-        const applyLanguageToInternalLinks = language => {
-          const anchors = document.querySelectorAll("a[href]");
-          for (const anchor of anchors) {
-            if (
-              !(anchor instanceof HTMLAnchorElement) ||
-              anchor.dataset.skipSiteLanguage === "true"
-            ) {
-              continue;
-            }
-
-            const rawHref = anchor.getAttribute("href");
-            if (
-              !rawHref ||
-              rawHref.startsWith("#") ||
-              rawHref.startsWith("mailto:") ||
-              rawHref.startsWith("tel:")
-            ) {
-              continue;
-            }
-
-            const nextUrl = new URL(rawHref, window.location.origin);
-            const isInternal = nextUrl.origin === window.location.origin;
-            const hasFileExtension = /\.[a-z0-9]+$/i.test(nextUrl.pathname);
-            const postLanguageFromPath =
-              nextUrl.pathname.match(/^\/posts\/(ja|en)-/)?.[1];
-
-            if (!isInternal || hasFileExtension) continue;
-            if (
-              postLanguageFromPath &&
-              postLanguageFromPath !== language &&
-              !anchor.dataset.forceLanguage
-            ) {
-              continue;
-            }
-
-            nextUrl.searchParams.set(QUERY_KEY, language);
-            anchor.href = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
-          }
+        const getLanguageFromPostPath = () => {
+          const match = window.location.pathname.match(/^\/posts\/(ja|en)-/);
+          return normalizeLanguage(match?.[1]);
         };
 
         const updateLanguageSwitcherUI = language => {
@@ -269,28 +238,11 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
           document.documentElement.dataset.siteLanguage = language;
         };
 
-        const getLanguageFromCurrentUrl = () => {
-          const url = new URL(window.location.href);
-          return normalizeLanguage(url.searchParams.get(QUERY_KEY));
-        };
-
-        const applyLanguage = (language, options = {}) => {
-          const { updateUrl = true } = options;
-
+        const applyLanguage = language => {
           setDocumentLanguage(language);
           localStorage.setItem(STORAGE_KEY, language);
-
           updateLanguageSwitcherUI(language);
           applyCardLanguageFilter(language);
-          applyLanguageToInternalLinks(language);
-
-          if (updateUrl) {
-            const currentUrl = ensureLanguageInUrl(
-              window.location.href,
-              language
-            );
-            window.history.replaceState(window.history.state, "", currentUrl);
-          }
 
           window.dispatchEvent(
             new CustomEvent("site-language-change", {
@@ -299,21 +251,24 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
           );
         };
 
-        const maybeNavigateToTranslatedPost = language => {
-          const selector = `[data-translation-target-language="${language}"]`;
-          const translationLink = document.querySelector(selector);
-          if (!(translationLink instanceof HTMLAnchorElement)) return false;
+        const navigateToTranslatedPost = language => {
+          const pathLanguage = getLanguageFromPostPath();
+          if (!pathLanguage || pathLanguage === language) return false;
 
-          window.location.assign(
-            ensureLanguageInUrl(translationLink.href, language)
+          const nextPath = window.location.pathname.replace(
+            /^\/posts\/(ja|en)-/,
+            `/posts/${language}-`
           );
+          window.location.assign(nextPath);
           return true;
         };
 
-        const initializeLanguage = ({ updateUrl }) => {
+        const initializeLanguage = () => {
           const activeLanguage =
-            getLanguageFromCurrentUrl() ?? DEFAULT_LANGUAGE;
-          applyLanguage(activeLanguage, { updateUrl });
+            getLanguageFromPostPath() ??
+            normalizeLanguage(localStorage.getItem(STORAGE_KEY)) ??
+            DEFAULT_LANGUAGE;
+          applyLanguage(activeLanguage);
         };
 
         document.addEventListener("click", event => {
@@ -329,9 +284,9 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
           if (!nextLanguage) return;
 
           event.preventDefault();
-          if (maybeNavigateToTranslatedPost(nextLanguage)) return;
+          if (navigateToTranslatedPost(nextLanguage)) return;
 
-          applyLanguage(nextLanguage, { updateUrl: true });
+          applyLanguage(nextLanguage);
         });
 
         window.addEventListener("site-language-refresh", () => {
@@ -341,10 +296,8 @@ const defaultSiteLanguage = LOCALE.lang === "ja" ? "ja" : "en";
           applyCardLanguageFilter(currentLanguage);
         });
 
-        initializeLanguage({ updateUrl: !getLanguageFromCurrentUrl() });
-        document.addEventListener("astro:after-swap", () => {
-          initializeLanguage({ updateUrl: !getLanguageFromCurrentUrl() });
-        });
+        initializeLanguage();
+        document.addEventListener("astro:after-swap", initializeLanguage);
       })();
     </script>
   </body>

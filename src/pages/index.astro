@@ -12,10 +12,7 @@ import { SOCIALS } from "@config";
 const posts = await getAllBlogPosts();
 
 const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts
-  .filter(({ data }) => !data.featured)
-  .filter(({ data }) => !data.hideFromTimeline);
+const recentPosts = sortedPosts.filter(({ data }) => !data.hideFromTimeline);
 
 const socialCount = SOCIALS.filter(social => social.active).length;
 ---
@@ -63,34 +60,15 @@ const socialCount = SOCIALS.filter(social => social.active).length;
     <Hr />
 
     {
-      featuredPosts.length > 0 && (
-        <>
-          <section id="featured">
-            <h2>Featured</h2>
-            <ul>
-              {featuredPosts.map(({ data, slug }) => (
-                <Card
-                  href={`/posts/${slug}/`}
-                  frontmatter={data}
-                  secHeading={false}
-                />
-              ))}
-            </ul>
-          </section>
-          {recentPosts.length > 0 && <Hr />}
-        </>
-      )
-    }
-
-    {
       recentPosts.length > 0 && (
         <section id="recent-posts">
           <h2>Posts</h2>
           <ul>
-            {recentPosts.map(({ data, slug }) => (
+            {recentPosts.map(({ data, slug, language }) => (
               <Card
                 href={`/posts/${slug}/`}
                 frontmatter={data}
+                language={language}
                 secHeading={false}
               />
             ))}
@@ -128,12 +106,9 @@ const socialCount = SOCIALS.filter(social => social.active).length;
     @apply mr-2 mb-1 whitespace-nowrap sm:mb-0;
   }
 
-  /* ===== Featured & Recent Posts Sections ===== */
-  #featured,
   #recent-posts {
     @apply pt-12 pb-6;
   }
-  #featured h2,
   #recent-posts h2 {
     @apply text-2xl font-semibold tracking-wide;
   }

@@ -47,11 +47,6 @@ export default defineConfig({
             isBody: true,
           },
           {
-            type: "string",
-            name: "author",
-            label: "Author",
-          },
-          {
             type: "datetime",
             name: "pubDatetime",
             label: "Publish Date",
@@ -61,11 +56,6 @@ export default defineConfig({
             type: "boolean",
             name: "draft",
             label: "Draft",
-          },
-          {
-            type: "boolean",
-            name: "featured",
-            label: "Featured",
           },
           {
             type: "string",
@@ -78,18 +68,15 @@ export default defineConfig({
             label: "Tags",
             options: ["life", "work", "play"],
             list: true,
-          },           
+          },
         ],
       },
     ],
   },
 });
 
-// language: ja
 // title: 202401
-// author: "Yoshiki"
 // pubDatetime: 2025-01-29T07:00:00Z
-// featured: false
 // draft: true
 // tags:
 //   - life

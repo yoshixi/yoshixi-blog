@@ -6,25 +6,12 @@ export type PostLanguage = (typeof SUPPORTED_POST_LANGUAGES)[number];
 const isSupportedLanguage = (value: string): value is PostLanguage =>
   SUPPORTED_POST_LANGUAGES.includes(value as PostLanguage);
 
-const normalizeTranslationKey = (value?: string | null) => {
-  const key = value?.trim();
-  return key && key.length > 0 ? key : null;
-};
-
-const getFallbackPairingKey = (post: CollectionEntry<"blog">) =>
-  post.id.split("/").at(-1) ?? post.id;
-
 const getPairingKey = (post: CollectionEntry<"blog">) =>
-  normalizeTranslationKey(post.data.translationKey) ??
-  getFallbackPairingKey(post);
+  post.id.split("/").at(-1) ?? post.id;
 
 export const getPostLanguage = (
   post: CollectionEntry<"blog">
 ): PostLanguage | null => {
-  if (post.data.language && isSupportedLanguage(post.data.language)) {
-    return post.data.language;
-  }
-
   const [languageFromPath] = post.id.split("/");
   return isSupportedLanguage(languageFromPath) ? languageFromPath : null;
 };
@@ -49,7 +36,7 @@ export const assertBilingualPairs = (posts: CollectionEntry<"blog">[]) => {
 
     if (!language) {
       errors.push(
-        `[${post.id}] has unsupported language. Use "ja" or "en" in frontmatter or directory name.`
+        `[${post.id}] has unsupported language. Put the file under ja/ or en/.`
       );
       continue;
     }
@@ -95,7 +82,7 @@ export const assertBilingualPairs = (posts: CollectionEntry<"blog">[]) => {
     throw new Error(
       [
         "Bilingual article validation failed.",
-        "All published posts must have exactly one ja/en pair (by translationKey or filename).",
+        "All published posts must have exactly one ja/en pair with the same filename.",
         ...errors.map(error => `- ${error}`),
       ].join("\n")
     );
